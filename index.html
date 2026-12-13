@@ -3,14 +3,276 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Старт семестрового проекта</title>
+    <meta
+      name="description"
+      content="На одну сессию — бронирование рабочих мест, переговорных и кабинок для продуктивной работы."
+    />
+    <meta name="theme-color" content="#f4f1ea" />
+    <title>Коворкинг на одну сессию</title>
   </head>
-  <body>
+  <body id="top">
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="brand" href="#top" aria-label="На одну сессию, на главную">
+          <span class="brand__mark" aria-hidden="true">1</span>
+          <span class="brand__name">На одну сессию</span>
+        </a>
+        <nav class="site-nav" aria-label="Основная навигация">
+          <a class="site-nav__link" href="#catalog">Места</a>
+          <a class="site-nav__link" href="#booking">Бронирование</a>
+          <a class="site-nav__link" href="#bookings">Мои заявки</a>
+        </nav>
+      </div>
+    </header>
+
     <main>
-      <h1>Стартовый проект</h1>
-      <p id="startup-status">Модуль TypeScript ещё не подключён.</p>
-      <p>Задание и требования находятся в README.md.</p>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="container hero__grid">
+          <div class="hero__content">
+            <h1 class="hero__title" id="hero-title">Коворкинг на одну сессию</h1>
+            <p class="hero__description">
+              12 предложений: рабочие места, переговорные и кабинки. Бронирование на 1–5 мест.
+            </p>
+            <div class="hero__actions">
+              <a class="button button--primary" href="#catalog">Перейти к каталогу</a>
+            </div>
+          </div>
+          <div class="hero__visual">
+            <div class="hero__image-wrap">
+              <img
+                class="hero__image"
+                src="/src/assets/coworking.svg"
+                alt="Рабочие столы и кабинки в коворкинге"
+                width="760"
+                height="560"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="container">
+        <p class="notice" id="app-notice" role="status" aria-live="polite" hidden></p>
+      </div>
+
+      <section class="catalog section" id="catalog" aria-labelledby="catalog-title">
+        <div class="container">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Каталог</p>
+              <h2 id="catalog-title">Выбор места</h2>
+            </div>
+            <p>Поиск по названию и категории.</p>
+          </div>
+
+          <form class="filters" id="filters-form" role="search">
+            <div class="filters__search">
+              <label for="search-input">Поиск по названию</label>
+              <div class="filters__input-wrap">
+                <span class="filters__search-icon" aria-hidden="true">⌕</span>
+                <input
+                  id="search-input"
+                  name="search"
+                  type="search"
+                  placeholder="Например, «Тихое место»"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+            <div class="filters__category">
+              <label for="category-filter">Категория</label>
+              <select id="category-filter" name="category">
+                <option value="all">Все категории</option>
+                <option value="desks">Рабочие места</option>
+                <option value="rooms">Переговорные</option>
+                <option value="booths">Кабинки</option>
+              </select>
+            </div>
+            <button class="button button--quiet filters__reset" id="reset-filters" type="button">
+              Сбросить фильтры
+            </button>
+          </form>
+
+          <div class="catalog__meta">
+            <output id="result-count" for="search-input category-filter" aria-live="polite"
+              >Загрузка…</output
+            >
+            <span>Доступность обновляется после каждой заявки</span>
+          </div>
+
+          <div class="catalog__state">
+            <p class="state-message" id="catalog-status" role="status" aria-live="polite"></p>
+            <button class="button button--secondary" id="retry-catalog" type="button" hidden>
+              Повторить
+            </button>
+          </div>
+          <div class="catalog__grid" id="catalog-grid" aria-busy="true"></div>
+        </div>
+      </section>
+
+      <section class="booking section" id="booking" aria-labelledby="booking-title">
+        <div class="container">
+          <div class="section-heading section-heading--light">
+            <div>
+              <p class="eyebrow">Новая заявка</p>
+              <h2 id="booking-title">Бронирование</h2>
+            </div>
+            <p>Выберите предложение и заполните форму.</p>
+          </div>
+
+          <div class="booking__layout">
+            <aside
+              class="selection selection--empty"
+              id="selection-panel"
+              aria-labelledby="selection-title"
+            >
+              <p class="selection__kicker">Ваш выбор</p>
+              <h3 id="selection-title">Место пока не выбрано</h3>
+              <p class="selection__description" id="selection-description">
+                Нажмите «Выбрать» на подходящей карточке каталога.
+              </p>
+              <dl class="selection__details">
+                <div>
+                  <dt>Категория</dt>
+                  <dd id="selection-category">—</dd>
+                </div>
+                <div>
+                  <dt>Особенность</dt>
+                  <dd id="selection-feature">—</dd>
+                </div>
+                <div>
+                  <dt>Вместимость</dt>
+                  <dd id="selection-capacity">—</dd>
+                </div>
+                <div>
+                  <dt>Свободно</dt>
+                  <dd id="selection-remaining">—</dd>
+                </div>
+              </dl>
+              <p class="selection__warning" id="selection-warning" role="alert" hidden></p>
+            </aside>
+
+            <form class="booking-form" id="booking-form" novalidate>
+              <div class="booking-form__heading">
+                <h3>Данные бронирования</h3>
+                <span class="booking-form__heading-note"
+                  >Все поля, кроме комментария, обязательны</span
+                >
+              </div>
+              <input type="hidden" id="booking-item-id" name="itemId" value="" />
+              <p class="booking-form__selected">
+                Выбрано: <strong id="form-selected-title">ничего не выбрано</strong>
+              </p>
+              <p class="form__error form__error--selection" id="itemId-error" role="alert"></p>
+
+              <div class="form__row">
+                <div class="form__field">
+                  <label for="booking-name">Ваше имя</label>
+                  <input
+                    id="booking-name"
+                    name="name"
+                    type="text"
+                    autocomplete="name"
+                    placeholder="Например, Никита"
+                    required
+                    aria-describedby="name-error"
+                  />
+                  <span class="form__error" id="name-error" role="alert"></span>
+                </div>
+                <div class="form__field">
+                  <label for="booking-email">Электронная почта</label>
+                  <input
+                    id="booking-email"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    placeholder="name@example.ru"
+                    required
+                    aria-describedby="email-error"
+                  />
+                  <span class="form__error" id="email-error" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form__field form__field--quantity">
+                <label for="booking-quantity">Количество мест</label>
+                <input
+                  id="booking-quantity"
+                  name="quantity"
+                  type="text"
+                  value="1"
+                  inputmode="numeric"
+                  required
+                  aria-describedby="quantity-hint quantity-error"
+                />
+                <span class="form__hint" id="quantity-hint">Целое число от 1 до 5</span>
+                <span class="form__error" id="quantity-error" role="alert"></span>
+              </div>
+
+              <div class="form__field">
+                <label for="booking-comment"
+                  >Комментарий <span class="form__optional">необязательно</span></label
+                >
+                <textarea
+                  id="booking-comment"
+                  name="comment"
+                  rows="3"
+                  placeholder="Например, нужно место подальше от прохода"
+                  aria-describedby="comment-hint comment-error"
+                ></textarea>
+                <span class="form__hint" id="comment-hint">До 200 символов</span>
+                <span class="form__error" id="comment-error" role="alert"></span>
+              </div>
+
+              <div class="booking-form__actions">
+                <button
+                  class="button button--primary booking-form__submit"
+                  id="booking-submit"
+                  type="submit"
+                >
+                  Забронировать
+                </button>
+                <button class="button button--secondary" id="save-draft" type="button">
+                  Сохранить черновик
+                </button>
+                <button class="button button--quiet" id="clear-form" type="button">
+                  Очистить форму
+                </button>
+              </div>
+              <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="bookings section" id="bookings" aria-labelledby="bookings-title">
+        <div class="container">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Заявки</p>
+              <h2 id="bookings-title">История бронирований</h2>
+            </div>
+            <button class="button button--secondary" id="refresh-bookings" type="button">
+              Обновить список
+            </button>
+          </div>
+          <p class="state-message" id="bookings-status" role="status" aria-live="polite"></p>
+          <ul class="booking-list" id="booking-list"></ul>
+        </div>
+      </section>
     </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <a class="brand brand--footer" href="#top">
+          <span class="brand__mark" aria-hidden="true">1</span>
+          <span class="brand__name">На одну сессию</span>
+        </a>
+        <p>Учебный проект. Данные вымышленные.</p>
+        <a href="#catalog">Выбрать место <span aria-hidden="true">↑</span></a>
+      </div>
+    </footer>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -1,5 +1,5 @@
 import './styles.css'
+import { BookingController } from './ui/controller'
 
-const status = document.getElementById('startup-status')
-if (!status) throw new Error('Не найден элемент startup-status')
-status.textContent = 'TypeScript-модуль подключён. Можно начинать работу.'
+const controller = new BookingController()
+controller.start()
