@@ -1150,15 +1150,6 @@ img {
     display: grid;
   }
 
-  .booking-form__actions {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-
-  .booking-form__actions .button {
-    width: 100%;
-  }
-
   .booking-card {
     padding: 1.1rem;
   }
@@ -1179,6 +1170,18 @@ img {
 
   .site-footer p {
     text-align: left;
+  }
+}
+
+@media (width <= 30rem) {
+  .booking-form__actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .booking-form__actions .button {
+    width: 100%;
   }
 }
 
