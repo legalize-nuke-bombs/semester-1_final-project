@@ -3,7 +3,7 @@ import { ItemCard } from '../components/item-card'
 import { canBookQuantity, hasAvailability } from '../domain/availability'
 import { validateBooking, valuesFromFormData } from '../domain/validation'
 import type { BookingErrors, BookingValidationResult } from '../domain/validation'
-import { CATEGORY_LABELS, isCategory } from '../models/types'
+import { type BookingStatus, CATEGORY_LABELS, isCategory } from '../models/types'
 import type { Booking, BookingField, Item } from '../models/types'
 import { clearDraft, loadDraft, saveDraft } from '../storage/draft'
 import { DEFAULT_FILTERS, loadFilters, saveFilters } from '../storage/filters'
@@ -561,6 +561,13 @@ export class BookingController {
     this.el.bookingList.replaceChildren(...cards)
   }
 
+  private getBookingStatusLabel(status: BookingStatus) {
+    if (status === 'active') {
+      return 'Действует'
+    }
+    return 'Отменена'
+  }
+
   private createBookingCard(booking: Booking): HTMLLIElement {
     const card = createElement('li', `booking-card booking-card--${booking.status}`)
     const header = createElement('div', 'booking-card__header')
@@ -577,7 +584,7 @@ export class BookingController {
       'span',
       `booking-card__status booking-card__status--${booking.status}`,
     )
-    status.textContent = booking.status === 'active' ? 'Активна' : 'Отменена'
+    status.textContent = this.getBookingStatusLabel(booking.status)
     header.append(person, status)
 
     const details = createElement('dl', 'booking-card__details')
