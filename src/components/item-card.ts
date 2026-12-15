@@ -306,7 +306,7 @@ export class ItemCard extends HTMLElement {
     if (!item || !hasAvailability(item)) return
 
     this.dispatchEvent(
-      new CustomEvent<{ id: string }>('item-select', {
+      new CustomEvent<{ id: string }>('defense-select', {
         detail: { id: item.id },
         bubbles: true,
         composed: true,

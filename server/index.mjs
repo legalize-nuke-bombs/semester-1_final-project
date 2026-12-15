@@ -167,8 +167,8 @@ function validateNewBooking(body) {
     throw new HttpError(400, 'VALIDATION_ERROR', 'email must be a valid email address')
   }
 
-  if (!Number.isInteger(body.quantity) || body.quantity < 1 || body.quantity > 5) {
-    throw new HttpError(400, 'VALIDATION_ERROR', 'quantity must be an integer from 1 to 5')
+  if (!Number.isInteger(body.quantity) || body.quantity < 1 || body.quantity > 3) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'quantity must be an integer from 1 to 3')
   }
 
   if (

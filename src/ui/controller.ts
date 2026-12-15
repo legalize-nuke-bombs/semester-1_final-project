@@ -3,7 +3,7 @@ import { ItemCard } from '../components/item-card'
 import { canBookQuantity, hasAvailability } from '../domain/availability'
 import { validateBooking, valuesFromFormData } from '../domain/validation'
 import type { BookingErrors, BookingValidationResult } from '../domain/validation'
-import { CATEGORY_LABELS, isCategory } from '../models/types'
+import { type BookingStatus, CATEGORY_LABELS, isCategory } from '../models/types'
 import type { Booking, BookingField, Item } from '../models/types'
 import { clearDraft, loadDraft, saveDraft } from '../storage/draft'
 import { DEFAULT_FILTERS, loadFilters, saveFilters } from '../storage/filters'
@@ -36,6 +36,7 @@ interface Elements {
   emailInput: HTMLInputElement
   quantityInput: HTMLInputElement
   commentInput: HTMLTextAreaElement
+  commentCounter: HTMLOutputElement
   submit: HTMLButtonElement
   saveDraft: HTMLButtonElement
   clearForm: HTMLButtonElement
@@ -74,6 +75,7 @@ export class BookingController {
     this.bindEvents()
     this.restoreFilters()
     this.restoreDraft()
+    this.updateCommentLength()
     this.renderErrors()
     this.renderCatalog()
     this.renderSelection()
@@ -97,7 +99,7 @@ export class BookingController {
     this.el.resetFilters.addEventListener('click', () => this.resetFilters())
     this.el.retryCatalog.addEventListener('click', () => void this.loadItems())
     this.el.refreshBookings.addEventListener('click', () => void this.loadBookings())
-    this.el.catalogGrid.addEventListener('item-select', (event) => this.selectItem(event))
+    this.el.catalogGrid.addEventListener('defense-select', (event) => this.selectItem(event))
     this.el.form.addEventListener('submit', (event) => {
       event.preventDefault()
       void this.submitBooking()
@@ -107,7 +109,10 @@ export class BookingController {
     this.el.nameInput.addEventListener('input', () => this.clearFieldError('name'))
     this.el.emailInput.addEventListener('input', () => this.clearFieldError('email'))
     this.el.quantityInput.addEventListener('input', () => this.clearFieldError('quantity'))
-    this.el.commentInput.addEventListener('input', () => this.clearFieldError('comment'))
+    this.el.commentInput.addEventListener('input', () => {
+      this.clearFieldError('comment')
+      this.updateCommentLength()
+    })
   }
 
   private restoreFilters(): void {
@@ -189,6 +194,7 @@ export class BookingController {
     this.fieldErrors = {}
     this.renderErrors()
     this.renderCatalog()
+    this.updateCommentLength()
     this.renderSelection()
 
     const error = clearDraft()
@@ -305,6 +311,7 @@ export class BookingController {
     this.renderErrors()
     this.updateStorageMessage('draft-clear', clearDraft())
     this.updateStorageMessage('draft-save', null)
+    this.updateCommentLength()
   }
 
   private async cancel(id: string): Promise<void> {
@@ -464,7 +471,9 @@ export class BookingController {
         this.filters.category === 'all' || item.category === this.filters.category
       const matchesSearch =
         query.length === 0 || item.title.toLocaleLowerCase('ru-RU').includes(query)
-      return matchesCategory && matchesSearch
+      const matchesDescription =
+        query.length == 0 || item.description.toLocaleLowerCase('ru-RU').includes(query)
+      return matchesCategory && (matchesSearch || matchesDescription)
     })
   }
 
@@ -517,6 +526,10 @@ export class BookingController {
     }
   }
 
+  private updateCommentLength(): void {
+    this.el.commentCounter.textContent = String(this.el.commentInput.value.length)
+  }
+
   private renderErrors(): void {
     for (const field of BOOKING_FIELDS) {
       this.el.errors[field].textContent = this.fieldErrors[field] ?? ''
@@ -548,6 +561,13 @@ export class BookingController {
     this.el.bookingList.replaceChildren(...cards)
   }
 
+  private getBookingStatusLabel(status: BookingStatus) {
+    if (status === 'active') {
+      return 'Действует'
+    }
+    return 'Отменена'
+  }
+
   private createBookingCard(booking: Booking): HTMLLIElement {
     const card = createElement('li', `booking-card booking-card--${booking.status}`)
     const header = createElement('div', 'booking-card__header')
@@ -564,7 +584,7 @@ export class BookingController {
       'span',
       `booking-card__status booking-card__status--${booking.status}`,
     )
-    status.textContent = booking.status === 'active' ? 'Активна' : 'Отменена'
+    status.textContent = this.getBookingStatusLabel(booking.status)
     header.append(person, status)
 
     const details = createElement('dl', 'booking-card__details')
@@ -661,6 +681,7 @@ function collectElements(): Elements {
     bookingsStatus: requiredElement('bookings-status', HTMLElement),
     refreshBookings: requiredElement('refresh-bookings', HTMLButtonElement),
     bookingList: requiredElement('booking-list', HTMLUListElement),
+    commentCounter: requiredElement('comment-counter', HTMLOutputElement),
     errors: {
       itemId: requiredElement('itemId-error', HTMLElement),
       name: requiredElement('name-error', HTMLElement),
