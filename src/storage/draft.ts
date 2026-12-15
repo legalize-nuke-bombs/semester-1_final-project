@@ -7,7 +7,7 @@ export interface DraftLoadResult {
   error: string | null
 }
 
-export const DRAFT_STORAGE_KEY = 'na-odnu-sessiyu:booking-draft:v1'
+export const DRAFT_STORAGE_KEY = 'na-odnu-sessiyu:booking-draft:v1:defense'
 
 export function loadDraft(): DraftLoadResult {
   let raw: string | null
