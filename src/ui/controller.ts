@@ -464,7 +464,9 @@ export class BookingController {
         this.filters.category === 'all' || item.category === this.filters.category
       const matchesSearch =
         query.length === 0 || item.title.toLocaleLowerCase('ru-RU').includes(query)
-      return matchesCategory && matchesSearch
+      const matchesDescription =
+        query.length == 0 || item.description.toLocaleLowerCase('ru-RU').includes(query)
+      return matchesCategory && (matchesSearch || matchesDescription)
     })
   }
 
