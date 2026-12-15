@@ -99,7 +99,7 @@ export class BookingController {
     this.el.resetFilters.addEventListener('click', () => this.resetFilters())
     this.el.retryCatalog.addEventListener('click', () => void this.loadItems())
     this.el.refreshBookings.addEventListener('click', () => void this.loadBookings())
-    this.el.catalogGrid.addEventListener('item-select', (event) => this.selectItem(event))
+    this.el.catalogGrid.addEventListener('defense-select', (event) => this.selectItem(event))
     this.el.form.addEventListener('submit', (event) => {
       event.preventDefault()
       void this.submitBooking()
